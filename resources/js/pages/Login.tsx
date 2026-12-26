@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth';
@@ -16,8 +17,10 @@ export default function Login() {
         try {
             await login(password);
             navigate('/', { replace: true });
-        } catch {
-            setError('Feil passord.');
+        } catch (err) {
+            // 422 = feil passord, 429 = sperret etter for mange forsøk
+            const melding = isAxiosError(err) ? err.response?.data?.errors?.password?.[0] : undefined;
+            setError(melding ?? 'Innlogging feilet. Prøv igjen.');
         } finally {
             setBusy(false);
         }
